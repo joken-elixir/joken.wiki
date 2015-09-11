@@ -114,4 +114,47 @@ my_claims = compact_token
 |> get_claims
 ```
 
+## Algorithms
 
+Joken now accepts the following algorithms. There are convenience functions for each one. We used the `hs256/1` function earlier:
+
+* ES256
+* ES384
+* ES512
+* HS256
+* HS384
+* HS512
+* PS256 
+* PS384 
+* PS512
+* RS256
+* RS384
+* RS512
+
+The convenience functions create a `Joken.Signer` struct that contain a property called `jws` that represents the JSON Web Signature and `jwk` which represent the JSON Web Key.
+
+`Joken.Signer` can be applied to the `Joken.Token` using the `with_signer/2` function or as a parameter to any of the `sign` or `verify` functions
+
+With the previous example, using the `with_signer` function instead would look like this:
+
+```elixir
+#signing
+compact_token = token
+|> with_claim("username", "johndoe")
+|> with_signer(hs256(Application.get_env(:app, :secret))
+|> sign
+|> get_compact
+
+#verifying
+my_claims = compact_token
+|> token
+|> with_validation("username", &(&1 == "johndoe"))
+|> with_signer(hs256(Application.get_env(:app, :secret))
+|> verify
+|> get_claims
+```
+
+
+### Joken.Plug
+
+Joken now includes a plug to be used in your web applications. This deprecates the plugJWT library and make it so the library and plug are always in synced. Information on the plug can be obtained from the docs or in the README.md file
